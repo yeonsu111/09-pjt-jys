@@ -1,93 +1,119 @@
-# 09-pjt-jys
+# PJT09 📰SSAFY 뉴스 검색기 (Django REST Framework + Vue/axios)📰
+
+네이버 뉴스 OpenAPI를 활용해 뉴스를 **검색/저장/조회**하고, 저장된 기사에 대해 **상세보기/북마크/모드 전환(전체/북마크)** 기능을 제공하는 API 연동형 웹 애플리케이션.  
+백엔드는 **Django REST Framework**로 API를 제공하고, 프론트엔드는 **Vue(Vite) + axios**로 비동기 렌더링을 구현.
+
+---
+
+## 👍1. 구현 기능 설명👍
+
+### F01. 네이버 뉴스 API 연동 및 DB 저장
+- Naver Developers에서 발급받은 **Client ID / Secret**을 `.env`에 저장하여 관리
+- Django에서 `requests`로 네이버 뉴스 API 호출 → 필요한 필드 가공 후 DB 저장
+- **title(unique)** 기준으로 중복 저장 방지
+
+### F02. 전체 뉴스 목록 출력
+- 페이지 접속 시(초기 로드) **전체 뉴스 목록 API 자동 호출**
+- 저장된 뉴스가 없으면 안내 문구 출력
+- 전체 페이지 스크롤은 막고 **왼쪽 뉴스 리스트 영역만 스크롤** 가능하도록 UI 구성
+
+### F03. 뉴스 상세보기
+- 왼쪽 뉴스 제목 클릭 시 **상세 뉴스 API** 호출
+- 오른쪽 상세 영역에 **제목 / 본문(description) / 발행일(pub_date) / 원문 링크** 표시
+- 오른쪽 영역도 **독립 스크롤** 가능하도록 구현
+
+### F04. 북마크 기능(토글)
+- 뉴스 리스트에서 별(★) 클릭 시 **북마크 등록/해제(PATCH)** 요청
+- DB에 `bookmarked(Boolean)` 상태 저장
+- 화면에도 북마크 상태(별 활성/비활성) 즉시 반영
+
+### F05. 전체보기 / 북마크보기 전환
+- 상단 버튼 2개(전체 보기 / 북마크 보기)로 **표시 모드 전환**
+- 북마크 보기 모드에서는 **bookmarked=true인 뉴스만 리스트 출력**
+- 활성화된 버튼은 스타일로 구분
+- 북마크 보기 모드에서 북마크 해제 시 리스트에서 즉시 제거
 
 
+---
 
-## Getting started
+## ⌨️2. 구현 코드⌨️
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+![이미지](1.png)
+---
+![이미지](2.png)
+---
+![이미지](3.png)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 🖥️3. 실행 방법🖥️
 
+### 3-1) 백엔드(Django)
+1. 가상환경 생성/활성화
+   - Windows:
+     ```bash
+     python -m venv venv
+     venv\Scripts\activate
+     ```
+2. 패키지 설치
+   ```bash
+   pip install django djangorestframework requests python-dotenv django-cors-headers
+   ```
+3. `.env` 생성(※ 따옴표 없이 입력)
+   ```env
+   NAVER_CLIENT_ID=발급받은ID
+   NAVER_CLIENT_SECRET=발급받은SECRET
+   ```
+4. 마이그레이션 & 서버 실행
+   ```bash
+   python manage.py makemigrations
+   python manage.py migrate
+   python manage.py runserver
+   ```
+
+### 3-2) 프론트엔드(Vue/Vite)
+```bash
+cd frontend
+npm i
+npm run dev
 ```
-cd existing_repo
-git remote add origin https://lab.ssafy.com/s14/e02/09-pjt-jys.git
-git branch -M master
-git push -uf origin master
-```
 
-## Integrate with your tools
+- 프론트: `http://localhost:5173`
+- 백엔드: `http://127.0.0.1:8000`
 
-- [ ] [Set up project integrations](https://lab.ssafy.com/s14/e02/09-pjt-jys/-/settings/integrations)
+---
 
-## Collaborate with your team
+## 🎉4. 실행화면🎉
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+![이미지](a.png)
+---
+![이미지](b.png)
 
-## Test and Deploy
 
-Use the built-in continuous integration in GitLab.
+---
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
 
-***
+## ❗5. 학습 내용 정리❗
 
-# Editing this README
+- **DRF 기반 API 설계**
+  - List/Retrieve/Custom(PATCH) 엔드포인트를 나눠 설계하며 “UI 요구사항을 만족시키는 API” 관점 학습
+- **환경변수(.env) 관리**
+  - `python-dotenv`로 키를 로드하고, `.gitignore`로 민감정보 커밋 방지의 중요성 체감
+- **프론트 비동기 렌더링**
+  - axios 요청 흐름(검색→저장→재조회), 상태 관리(mode/selected/loading) 방식 이해
+- **CORS 이슈 대응**
+  - 프론트(5173) / 백(8000) 분리 환경에서 CORS 설정 필요성 학습
+- **UI 스크롤/레이아웃**
+  - flex 레이아웃에서 `min-height:0`, 영역별 `overflow` 설정으로 “영역 독립 스크롤” 구현 경험
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+---
 
-## Suggestions for a good README
+## 🤓6. 느낀 점🤓
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- 단순히 API를 만들고 끝나는 게 아니라, **화면 요구사항(모드 전환, 북마크 토글, 상세보기)**을 만족하려면
+  “어떤 데이터를 어떤 시점에 어떻게 호출할지”를 먼저 설계하는 게 중요하다는 걸 느꼈다.
+- 특히 `.env` 로딩 문제나 CORS 같은 환경 이슈는 처음엔 막막했지만,
+  원인을 한 단계씩 확인(요청 URL/응답/로그)하면서 디버깅해보는 습관이 많은 도움이 됐다.
+- 앞으로는 기능 추가 전에 **API 명세와 화면 상태 흐름을 먼저 정리**하고 구현을 진행하는 방식으로 발전시키고 싶다.
